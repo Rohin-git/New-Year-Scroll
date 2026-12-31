@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>A letter for Meenu</title>
+<meta name="claude:search" content="A New Year letter for Meenu on an antique parchment scroll in a candlelit library. Tapping the red wax seal unrolls the scroll and the letter writes itself in fountain pen handwriting with dark sumi ink, while a slow music box plays Auld Lang Syne.">
+<!-- preview shown when the link is shared (WhatsApp needs the full address of the picture) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="A letter for Meenu">
+<meta property="og:description" content="Touch the seal to open">
+<meta property="og:url" content="https://rohin-git.github.io/New-Year-Scroll/">
+<meta property="og:image" content="https://rohin-git.github.io/New-Year-Scroll/assets/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="assets/share.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#170c06">
+<link rel="preload" href="assets/pen.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Pen;src:url(assets/pen.woff2) format("woff2");font-display:block}
+/* --s: width of the scroll picture, --u: one pixel of that picture */
+:root{--s:min(122vw,820px);--u:calc(var(--s)/1024);--ink:#231e1b}
+*{box-sizing:border-box}
+body{margin:0;background:#170c06;color:#f3dcb4;font:22px/1.4 Pen,cursive;color-scheme:dark;overflow-x:clip}
+.room,.glow,#embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.room{background:url(assets/library.webp) center/cover}
+.glow{background:radial-gradient(45vmax 45vmax at 0 32%,#ff9a3055,transparent),radial-gradient(45vmax 45vmax at 100% 45%,#ff9a3045,transparent);mix-blend-mode:screen;animation:flicker 4.5s infinite}
+@keyframes flicker{0%,100%{opacity:.75}12%{opacity:.95}19%{opacity:.6}33%{opacity:.9}52%{opacity:.7}61%{opacity:1}78%{opacity:.65}}
+main{position:relative;min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;padding:24px 0;overflow-x:clip}
+.scroll{position:relative;width:var(--s)}
+.roller{display:block;width:100%;position:relative;z-index:2;pointer-events:none}
+.top{aspect-ratio:1024/176;margin-bottom:calc(-18*var(--u))}
+.bottom{aspect-ratio:1024/122;margin-top:calc(-20*var(--u))}
+.paper{position:relative;overflow:hidden}
+/* only the plain middle of the parchment stretches, so any length of letter fits */
+.sheet{position:relative;min-height:calc(1164*var(--u));display:flex;flex-direction:column;padding:0 calc(178*var(--u)) 0 calc(192*var(--u));color:var(--ink)}
+.sheet::before{content:"";position:absolute;inset:0;border-style:solid;border-width:calc(225*var(--u)) 0 calc(340*var(--u));border-image:url(assets/paper.webp) 225 0 340 fill stretch}
+.sheet>*{position:relative}
+.letter{font-size:max(22px,calc(36*var(--u)));line-height:1.36;word-spacing:-.18em;text-shadow:0 0 .7px #29231f99}
+.letter p{margin:0 0 .75em}
+header.letter{min-height:calc(205*var(--u));padding-top:calc(52*var(--u))}
+header .date{font-size:.86em;margin-bottom:.5em}
+header .hello{font-size:1.35em;line-height:1.2;margin-bottom:.45em}
+.body{flex:1}
+.sign{min-height:calc(300*var(--u));margin-left:calc(125*var(--u));text-align:right;padding-bottom:calc(75*var(--u))}
+.sign .name{font-size:1.45em;line-height:1.2}
+.w{display:inline-block}
+.writing .w:not(.on){visibility:hidden}
+.writing .w{clip-path:inset(-60% 100% -60% -20%)}
+.writing .w.on{clip-path:inset(-60% -30% -60% -20%);transition:clip-path var(--t) linear}
+#seal{position:absolute;z-index:3;left:50%;top:50%;width:112px;height:112px;margin:-56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 5px 7px #000a);transition:transform .5s,opacity .5s;border-radius:50%}
+#seal:hover{transform:scale(1.05)}
+#seal:focus-visible,#skip:focus-visible,#music:focus-visible{outline:2px solid #ffd58a;outline-offset:4px}
+#seal svg{width:100%;height:100%;display:block}
+.broken #seal{transform:scale(1.35) rotate(12deg);opacity:0;pointer-events:none}
+#hint{margin:26px 16px 0;text-align:center;font-size:27px;text-shadow:0 1px 6px #000;transition:opacity .4s}
+#hint small{display:block;font-size:21px;margin-top:4px}
+.broken #hint{opacity:0}
+#skip{position:fixed;z-index:4;right:14px;bottom:14px;min-height:44px;padding:6px 18px;font:21px Pen,cursive;color:#f3dcb4;background:#1d0f08e0;border:1px solid #a97a3f;border-radius:4px;cursor:pointer}
+#music{position:fixed;z-index:4;left:14px;bottom:14px;height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;font:21px Pen,cursive;color:#f3dcb4;background:#1d0f08e0;border:1px solid #a97a3f;border-radius:4px;cursor:pointer}
+#music svg{width:22px;height:22px;flex:none}
+#music .off{display:none}
+#music[aria-pressed=false] .off{display:inline}
+#music[aria-pressed=false] .is-on{display:none}
+.broken~#music .label{display:none}
+[hidden]{display:none!important}
+@media(max-width:700px){.room{background-position:0 50%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="room"></div><div class="glow"></div>
+<main id="main">
+<div class="scroll">
+  <img class="roller top" src="assets/top.webp" alt="">
+  <div class="paper" id="paper"><article class="sheet" id="sheet">
+
+<!-- ============ THE LETTER: replace the words below ============
+     One <p> ... </p> per paragraph. The scroll grows to fit. -->
+<header class="letter">
+<p class="date">31 December 2026</p>
+<p class="hello">Dear Meenu,</p>
+</header>
+<div class="letter body">
+<p>This is a placeholder. Your own words to Meenu will be written here, in this same hand and this same ink.</p>
+<p>A second paragraph can follow, for a memory from the year that is ending tonight.</p>
+<p>And a third, for what you wish her in the year ahead.</p>
+</div>
+<footer class="letter sign">
+<p>Happy New Year 2027</p>
+<p class="name">Your name</p>
+</footer>
+<!-- ============ END OF THE LETTER ============ -->
+
+  </article></div>
+  <img class="roller bottom" src="assets/bottom.webp" alt="">
+  <button id="seal" aria-label="Break the seal and open the letter" hidden>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="wax" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c42a3c"/><stop offset=".55" stop-color="#8d1526"/><stop offset="1" stop-color="#4d0813"/></radialGradient></defs>
+  <path fill="url(#wax)" d="M58 5c12-3 20 4 30 9s20 10 23 22-1 19 2 30-6 22-15 30-19 8-29 15-22 3-32-2-20-9-26-20 1-20-3-32 2-22 11-30 14-8 21-14 10-6 18-8z"/>
+  <circle cx="60" cy="60" r="38" fill="#7d1121" stroke="#4d0813" stroke-width="3"/><path d="M27 47a36 36 0 0 1 58-14" fill="none" stroke="#e0667488" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="58" y="77" text-anchor="middle" font-family="Pen" font-size="58" fill="#4a0711">M</text><text x="57" y="75.5" text-anchor="middle" font-family="Pen" font-size="58" fill="#d95f6c">M</text></svg></button>
+</div>
+<p id="hint" hidden>For Meenu<small>Touch the seal to open</small></p>
+</main>
+<button id="skip" hidden>Show the whole letter</button>
+<button id="music" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg><span class="label is-on">Music on</span><span class="label off">Music off</span></button>
+<!-- to use another song, replace assets/music.mp3 -->
+<audio id="song" src="assets/music.mp3" preload="auto" loop></audio>
+<canvas id="embers"></canvas>
+<script>
+{
+const $=i=>document.getElementById(i),main=$('main'),paper=$('paper'),sheet=$('sheet'),seal=$('seal'),hint=$('hint'),skip=$('skip');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+let done=false,follow=true;
+
+// sealed until touched
+paper.style.height='0px';sheet.style.visibility='hidden';seal.hidden=hint.hidden=false;
+
+// music: starts with the touch on the seal, unless she has switched it off
+const song=$('song'),music=$('music');let on=true,opened=false;
+const tune=()=>{
+  music.setAttribute('aria-pressed',on);
+  if(on&&opened&&!document.hidden)song.play().catch(e=>{if(e.name==='NotAllowedError'){on=false;music.setAttribute('aria-pressed',false)}});
+  else song.pause();
+};
+music.hidden=false;
+music.onclick=()=>{on=!on;tune()};
+document.addEventListener('visibilitychange',tune);
+song.addEventListener('error',()=>music.hidden=true);
+
+// each word becomes a stroke of the pen
+const words=[];
+for(const p of sheet.querySelectorAll('p')){
+  const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const n of nodes){
+    const f=document.createDocumentFragment();
+    for(const part of n.data.split(/(\s+)/)){
+      if(!part.trim()){f.append(part&&' ');continue}
+      const s=document.createElement('span');s.className='w';s.textContent=part;
+      s.style.opacity=(.84+Math.random()*.16).toFixed(2); // ink runs darker and lighter
+      f.append(s);words.push(s);
+    }
+    n.replaceWith(f);
+  }
+  if(words.length)words[words.length-1].last=true;
+}
+
+function finish(){
+  if(done)return;done=true;
+  sheet.classList.remove('writing');paper.style.height='';skip.hidden=true;
+  if(!calm)embers();
+}
+for(const e of['wheel','touchmove','keydown'])addEventListener(e,()=>follow=false,{passive:true});
+skip.onclick=finish;
+
+seal.onclick=async()=>{
+  seal.disabled=true;main.classList.add('broken');follow=true;opened=true;tune();
+  await document.fonts.ready;
+  sheet.style.visibility='';
+  if(calm){hint.hidden=seal.hidden=true;finish();return}
+  sheet.classList.add('writing');
+  await wait(450);hint.hidden=true;skip.hidden=false;
+  // unroll
+  const H=sheet.offsetHeight,T=2600,t0=performance.now();
+  await new Promise(r=>{(function step(t){
+    if(done)return r();
+    const k=Math.min(1,Math.max(0,(t-t0)/T)),e=k<.5?4*k**3:1-(2-2*k)**3/2;
+    paper.style.height=H*e+'px';
+    k<1?requestAnimationFrame(step):r();
+  })(t0)});
+  paper.style.height='';seal.hidden=true;
+  await wait(500);
+  // write
+  for(const w of words){
+    if(done)return;
+    const b=w.getBoundingClientRect(),size=parseFloat(getComputedStyle(w).fontSize);
+    if(follow&&b.bottom>innerHeight*.75)scrollBy({top:b.bottom-innerHeight*.45,behavior:'smooth'});
+    const t=Math.max(90,b.width/size*105);
+    w.style.setProperty('--t',t+'ms');w.classList.add('on');
+    await wait(t+(w.last?420:/[.,!?]$/.test(w.textContent)?170:35));
+  }
+  await wait(400);finish();
+};
+
+// sparks rise once the letter is finished
+function embers(){
+  const c=$('embers'),x=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);
+  const size=()=>{c.width=innerWidth*d;c.height=innerHeight*d};size();addEventListener('resize',size);
+  const ps=Array.from({length:46},()=>({x:Math.random(),y:1+Math.random(),v:.05+Math.random()*.09,r:.8+Math.random()*1.7,p:Math.random()*6.3}));
+  let last=performance.now();
+  requestAnimationFrame(function draw(t){
+    const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+    x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+    for(const p of ps){
+      p.y-=p.v*dt;if(p.y<-.03){p.y=1.03;p.x=Math.random()}
+      const X=(p.x+Math.sin(t/1700+p.p)*.015)*c.width,Y=p.y*c.height,a=(.45+.4*Math.sin(t/260+p.p))*Math.min(1,Math.max(0,p.y*1.6)),R=p.r*d*4;
+      const g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(255,214,130,${a})`);g.addColorStop(.3,`rgba(255,150,50,${a*.5})`);g.addColorStop(1,'rgba(255,120,20,0)');
+      x.fillStyle=g;x.fillRect(X-R,Y-R,2*R,2*R);
+    }
+    requestAnimationFrame(draw);
+  });
+}
+}
+</script>
+</body></html>
