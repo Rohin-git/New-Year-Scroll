@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>A letter for Meenu</title>
-<meta name="claude:search" content="A New Year letter for Meenu on an antique parchment scroll in a candlelit library. Tapping the red wax seal unrolls the scroll and the letter writes itself in fountain pen handwriting with dark sumi ink.">
+<meta name="claude:search" content="A New Year letter for Meenu on an antique parchment scroll in a candlelit library. Tapping the red wax seal unrolls the scroll and the letter writes itself in fountain pen handwriting with dark sumi ink, while a slow music box plays Auld Lang Syne.">
+<!-- preview shown when the link is shared (WhatsApp needs the full address of the picture) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="A letter for Meenu">
+<meta property="og:description" content="Touch the seal to open">
+<meta property="og:url" content="https://rohin-git.github.io/New-Year-Scroll/">
+<meta property="og:image" content="https://rohin-git.github.io/New-Year-Scroll/assets/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="assets/share.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#170c06">
@@ -40,13 +51,19 @@ header .hello{font-size:1.35em;line-height:1.2;margin-bottom:.45em}
 .writing .w.on{clip-path:inset(-60% -30% -60% -20%);transition:clip-path var(--t) linear}
 #seal{position:absolute;z-index:3;left:50%;top:50%;width:112px;height:112px;margin:-56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 5px 7px #000a);transition:transform .5s,opacity .5s;border-radius:50%}
 #seal:hover{transform:scale(1.05)}
-#seal:focus-visible,#skip:focus-visible{outline:2px solid #ffd58a;outline-offset:4px}
+#seal:focus-visible,#skip:focus-visible,#music:focus-visible{outline:2px solid #ffd58a;outline-offset:4px}
 #seal svg{width:100%;height:100%;display:block}
 .broken #seal{transform:scale(1.35) rotate(12deg);opacity:0;pointer-events:none}
 #hint{margin:26px 16px 0;text-align:center;font-size:27px;text-shadow:0 1px 6px #000;transition:opacity .4s}
 #hint small{display:block;font-size:21px;margin-top:4px}
 .broken #hint{opacity:0}
 #skip{position:fixed;z-index:4;right:14px;bottom:14px;min-height:44px;padding:6px 18px;font:21px Pen,cursive;color:#f3dcb4;background:#1d0f08e0;border:1px solid #a97a3f;border-radius:4px;cursor:pointer}
+#music{position:fixed;z-index:4;left:14px;bottom:14px;height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;font:21px Pen,cursive;color:#f3dcb4;background:#1d0f08e0;border:1px solid #a97a3f;border-radius:4px;cursor:pointer}
+#music svg{width:22px;height:22px;flex:none}
+#music .off{display:none}
+#music[aria-pressed=false] .off{display:inline}
+#music[aria-pressed=false] .is-on{display:none}
+.broken~#music .label{display:none}
 [hidden]{display:none!important}
 @media(max-width:700px){.room{background-position:0 50%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -73,7 +90,7 @@ header .hello{font-size:1.35em;line-height:1.2;margin-bottom:.45em}
 </div>
 <footer class="letter sign">
 <p>Happy New Year 2027</p>
-<p class="name">Your name</p>
+<p class="name">Rohin</p>
 </footer>
 <!-- ============ END OF THE LETTER ============ -->
 
@@ -88,6 +105,9 @@ header .hello{font-size:1.35em;line-height:1.2;margin-bottom:.45em}
 <p id="hint" hidden>For Meenu<small>Touch the seal to open</small></p>
 </main>
 <button id="skip" hidden>Show the whole letter</button>
+<button id="music" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg><span class="label is-on">Music on</span><span class="label off">Music off</span></button>
+<!-- to use another song, replace assets/music.mp3 -->
+<audio id="song" src="assets/music.mp3" preload="auto" loop></audio>
 <canvas id="embers"></canvas>
 <script>
 {
@@ -97,6 +117,18 @@ let done=false,follow=true;
 
 // sealed until touched
 paper.style.height='0px';sheet.style.visibility='hidden';seal.hidden=hint.hidden=false;
+
+// music: starts with the touch on the seal, unless she has switched it off
+const song=$('song'),music=$('music');let on=true,opened=false;
+const tune=()=>{
+  music.setAttribute('aria-pressed',on);
+  if(on&&opened&&!document.hidden)song.play().catch(e=>{if(e.name==='NotAllowedError'){on=false;music.setAttribute('aria-pressed',false)}});
+  else song.pause();
+};
+music.hidden=false;
+music.onclick=()=>{on=!on;tune()};
+document.addEventListener('visibilitychange',tune);
+song.addEventListener('error',()=>music.hidden=true);
 
 // each word becomes a stroke of the pen
 const words=[];
@@ -125,7 +157,7 @@ for(const e of['wheel','touchmove','keydown'])addEventListener(e,()=>follow=fals
 skip.onclick=finish;
 
 seal.onclick=async()=>{
-  seal.disabled=true;main.classList.add('broken');follow=true;
+  seal.disabled=true;main.classList.add('broken');follow=true;opened=true;tune();
   await document.fonts.ready;
   sheet.style.visibility='';
   if(calm){hint.hidden=seal.hidden=true;finish();return}
